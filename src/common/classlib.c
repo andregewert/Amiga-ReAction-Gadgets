@@ -1,6 +1,6 @@
 /**
  * @file classlib.c
- * @brief Library frame of the TinyDev gadget classes.
+ * @brief Library frame of the gadget classes.
  *
  * A classic ReAction class library: OpenLibrary("gadgets/<name>.gadget")
  * creates and publishes the BOOPSI class "<name>.gadget"; the only library

@@ -1,8 +1,8 @@
 /**
  * @file classlib.h
- * @brief Shared library frame of the TinyDev gadget classes.
+ * @brief Shared library frame of the gadget classes.
  *
- * Every class in src/classes/ is built as its own disk-based class library
+ * Every class (src/\<name\>/) is built as its own disk-based class library
  * (SYS:Classes/Gadgets/\<name\>.gadget). The library frame in classlib.c is
  * the same for all of them; the class supplies its name and version in
  * class_config.h (found through the class directory on the include path)

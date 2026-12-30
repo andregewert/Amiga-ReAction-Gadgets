@@ -83,6 +83,7 @@
  * level line up. */
 #define LEAF_OFFSET                 11
 
+/** listbrowser.gadget, the superclass. */
 struct Library *ListBrowserBase = NULL;
 /** Optional: without glyph.image the listbrowser has no expand arrows
  * unless the application passes its own images. */
