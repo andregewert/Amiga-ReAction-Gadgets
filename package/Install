@@ -12,6 +12,8 @@
         "Welcome to the installation of dirtree.gadget (a directory tree) and minimap.gadget (an overview of a text editor), ReAction classes for AmigaOS 3.2.\n\nThe Masonicons of this package were made by Martin \"Mason\" Merz."
         "Willkommen zur Installation von dirtree.gadget (ein Verzeichnisbaum) und minimap.gadget (die Übersicht eines Texteditors), ReAction-Klassen für AmigaOS 3.2.\n\nDie Masonicons dieses Pakets stammen von Martin \"Mason\" Merz."))
 
+; keep the choices short: if one does not fit into a line, the Installer
+; shows them all in a small font
 (set #parts
     (askoptions
         (prompt (select #l "Which parts do you want to install?" "Welche Teile sollen installiert werden?"))
@@ -19,7 +21,7 @@
         (choices
             "dirtree.gadget"
             "minimap.gadget"
-            (select #l "Developer files (includes, SFD, AmigaGuide, example)" "Entwickler-Dateien (Includes, SFD, AmigaGuide, Beispiel)"))
+            (select #l "Developer files and example" "Entwickler-Dateien und Beispiel"))
         (default 3)))
 
 (if (IN #parts 0)
