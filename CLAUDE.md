@@ -19,6 +19,8 @@ Gemeinsame Regeln aller Amiga-Projekte (Submodule `amiga-devkit/`, gepinnt auf e
 | `include/gadgets/` | öffentliche Header, zugleich die Referenz |
 | `sfd/` | Schnittstellen; `make headers` erzeugt daraus `include/proto`, `inline`, `clib` (eingecheckt, nicht von Hand ändern) |
 | `tests/` | Host-Tests (`make check`) |
+| `package/`, `tools/mkdist.py` | Aminet-Paket `ReActionGadgets` (`make dist`): Installer, Readme, Klassen, Entwickler-Dateien |
+| `icons/Masonicons/` | fertige Icons von Martin "Mason" Merz, Bilder nicht ändern; die übrigen Sätze erzeugt `make icons` |
 
 ## Regeln
 

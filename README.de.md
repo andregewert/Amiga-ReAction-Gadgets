@@ -18,8 +18,8 @@ Zwei öffentliche ReAction-Gadget-Klassen für **AmigaOS 3.2**, entstanden für 
 
 ## Installation
 
-Die Klassen nach `SYS:Classes/Gadgets/` kopieren, oder mit dem eigenen Programm ausliefern und aus
-dessen Verzeichnis (`PROGDIR:Classes/Gadgets/`) öffnen, wenn sie nicht installiert sind.
+`Install` aus dem Archiv starten oder die Klassen selbst nach `SYS:Classes/Gadgets/` kopieren. Sie
+dürfen auch mit dem eigenen Programm ausgeliefert werden: dann aus dessen Verzeichnis (`PROGDIR:Classes/Gadgets/`) öffnen, wenn sie nicht installiert sind.
 
 ## Verwendung
 
@@ -50,6 +50,7 @@ git clone --recursive https://github.com/andregewert/Amiga-ReAction-Gadgets.git
 make                 # bin/dirtree.gadget, bin/minimap.gadget
 make check           # Host-Tests
 make guide-dirtree   # Referenz als AmigaGuide (benötigt Doxygen), ebenso guide-minimap
+make dist            # Aminet-Archiv dist/ReActionGadgets.lha (benötigt Doxygen)
 ```
 
 ## Autor
@@ -67,4 +68,6 @@ geschrieben. Konzept, Entscheidungen und Tests auf dem Amiga: André Gewert.
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, siehe [LICENSE](LICENSE). Die Masonicons stammen von Martin "Mason" Merz
+([masonicons.info](http://masonicons.info/)) und werden mit seiner freundlichen Genehmigung benutzt;
+sie stehen nicht unter der MIT-Lizenz.

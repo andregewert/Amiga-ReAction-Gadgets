@@ -27,9 +27,9 @@ LIBS    := -L$(PREFIX)/m68k-amigaos/libnix/lib -Wl,--start-group -lgcc -lnix -ln
 
 HOST_CFLAGS := -std=c99 -g -O1 -fsanitize=address,undefined -Wall -Wextra -Wshadow -Wconversion
 
-LATIN1  := $(wildcard src/*/*.c src/*/*.h include/*/*.h sfd/*.sfd tests/*.c) LICENSE Makefile
+LATIN1  := $(wildcard src/*/*.c src/*/*.h include/*/*.h sfd/*.sfd tests/*.c package/*) LICENSE Makefile
 
-.PHONY: all classes check headers clean
+.PHONY: all classes check headers icons dist clean
 all: charcheck classes
 classes: $(GADGETS)
 
@@ -82,6 +82,14 @@ DATE_OF = $(shell sed -n 's/^\*\*  $$VER: $(1)\.h [0-9.]* \((.*)\).*/\1/p' inclu
 $(eval $(call DOXYGEN_DOCS,docs,ReAction Gadgets,,$(wildcard src/*/*.c src/*/*.h include/gadgets/*.h tests/*.c),$(B)/docs/all))
 $(foreach c,$(CLASSES),$(eval $(call DOXYGEN_DOCS,docs-$(c),$(c).gadget,$(call VERSION_OF,$(c)),include/gadgets/$(c).h,$(B)/docs/$(c))))
 $(foreach c,$(CLASSES),$(eval $(call DOXYGEN_GUIDE,guide-$(c),$(c).gadget,$(call VERSION_OF,$(c)) $(call DATE_OF,$(c)),include/gadgets/$(c).h,$(B)/$(c).guide)))
+
+# Sample icons of the generated sets (icons/)
+icons:
+	python3 tools/mkicons.py
+
+# The Aminet archive dist/ReActionGadgets.lha; the references need Doxygen
+dist: all $(foreach c,$(CLASSES),guide-$(c))
+	python3 tools/mkdist.py
 
 clean:
 	rm -rf $(B) $(O)

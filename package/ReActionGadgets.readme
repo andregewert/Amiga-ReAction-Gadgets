@@ -1,0 +1,118 @@
+Short:        Directory tree + editor minimap classes
+Author:       André Gewert <agewert@ubergeek.de>
+Uploader:     André Gewert <agewert@ubergeek.de>
+Type:         dev/gui
+Version:      1.0
+Architecture: m68k-amigaos >= 3.2.0
+Requires:     AmigaOS 3.2, 68000+
+Distribution: Aminet
+
+Two public ReAction (BOOPSI) gadget classes for AmigaOS 3.2, made for the
+editor TinyDev and usable in any other program.
+
+dirtree.gadget
+--------------
+Shows a directory as a tree (superclass listbrowser.gadget).
+ - directories are read when they are opened, with limits for the depth and
+   the number of entries
+ - the tree follows changes on disk
+ - built-in symbols for drawers and files
+ - file pattern, natural sorting of the names ("2" before "10")
+ - hooks for the names shown and their colours
+
+minimap.gadget
+--------------
+Shows a scaled overview of the text of a texteditor.gadget.
+ - the visible part is marked; clicking and dragging scrolls the editor
+ - renders in a process of its own, so typing is not slowed down
+ - a hook gives the colours, for example those of a syntax highlighting
+
+Contents
+--------
+ Install              Installer script (English/German)
+ Classes/Gadgets/     dirtree.gadget, minimap.gadget
+ Developer/Include/   includes (gadgets, proto, inline, clib)
+ Developer/SFD/       SFD files
+ Developer/           reference of both classes as AmigaGuide
+ Icons/               Classic, Modern Icons, NewIcons and Masonicons
+
+Installation
+------------
+Double-click Install, or copy the classes to SYS:Classes/Gadgets/ yourself.
+
+You may deliver the classes with your own programs (MIT License): put them
+into the drawer Classes/Gadgets next to your program and open them from
+PROGDIR:Classes/Gadgets/ if they are not installed.
+
+Source code
+-----------
+https://github.com/andregewert/Amiga-ReAction-Gadgets
+Please clone it with git clone --recursive, as it uses submodules.
+
+Licence
+-------
+MIT License, see LICENSE.
+The Masonicons were made by Martin "Mason" Merz (http://masonicons.info/) and
+are used with his kind permission; they are not covered by the MIT License.
+
+History
+-------
+1.0
+ - first release as a package of its own (part of TinyDev before)
+
+------------------------------------------------------------------------------
+
+Zwei öffentliche ReAction-Gadget-Klassen (BOOPSI) für AmigaOS 3.2, entstanden
+für den Editor TinyDev und in jedem anderen Programm verwendbar.
+
+dirtree.gadget
+--------------
+Zeigt ein Verzeichnis als Baum an (Superklasse listbrowser.gadget).
+ - Verzeichnisse werden erst beim Aufklappen gelesen, mit Grenzen für Tiefe
+   und Zahl der Einträge
+ - der Baum folgt Änderungen auf dem Datenträger
+ - eingebaute Symbole für Schubladen und Dateien
+ - Dateimuster, natürliche Sortierung der Namen ("2" vor "10")
+ - Hooks für die angezeigten Namen und ihre Farben
+
+minimap.gadget
+--------------
+Zeigt den Text eines texteditor.gadget verkleinert als Übersicht an.
+ - der sichtbare Teil ist markiert; Klicken und Ziehen scrollt den Editor
+ - zeichnet in einem eigenen Prozess und bremst das Tippen dadurch nicht
+ - ein Hook liefert die Farben, zum Beispiel die einer Syntaxhervorhebung
+
+Inhalt
+------
+ Install              Installer-Skript (englisch/deutsch)
+ Classes/Gadgets/     dirtree.gadget, minimap.gadget
+ Developer/Include/   Includes (gadgets, proto, inline, clib)
+ Developer/SFD/       SFD-Dateien
+ Developer/           Referenz beider Klassen als AmigaGuide (englisch)
+ Icons/               Classic, Modern Icons, NewIcons und Masonicons
+
+Installation
+------------
+Install doppelklicken oder die Klassen selbst nach SYS:Classes/Gadgets/
+kopieren.
+
+Die Klassen dürfen mit eigenen Programmen weitergegeben werden (MIT-Lizenz):
+in die Schublade Classes/Gadgets neben dem Programm legen und aus
+PROGDIR:Classes/Gadgets/ öffnen, wenn sie nicht installiert sind.
+
+Quellcode
+---------
+https://github.com/andregewert/Amiga-ReAction-Gadgets
+Bitte mit git clone --recursive klonen, da Submodule benutzt werden.
+
+Lizenz
+------
+MIT-Lizenz, siehe LICENSE.
+Die Masonicons stammen von Martin "Mason" Merz (http://masonicons.info/) und
+werden mit seiner freundlichen Genehmigung benutzt; sie stehen nicht unter
+der MIT-Lizenz.
+
+Versionsgeschichte
+------------------
+1.0
+ - erste Veröffentlichung als eigenes Paket (bisher Teil von TinyDev)

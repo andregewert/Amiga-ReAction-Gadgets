@@ -1,0 +1,65 @@
+;
+; $VER: Install_ReActionGadgets 1.0 (15.11.2026)
+; Installer script for dirtree.gadget and minimap.gadget
+; Copyright (c) 2026 André Gewert, MIT License
+;
+(set #l (if (= @language "deutsch") 1 0))
+(set @app-name "ReActionGadgets")
+(set @default-dest "SYS:Classes/Gadgets")
+
+(welcome
+    (select #l
+        "Welcome to the installation of dirtree.gadget (a directory tree) and minimap.gadget (an overview of a text editor), ReAction classes for AmigaOS 3.2."
+        "Willkommen zur Installation von dirtree.gadget (ein Verzeichnisbaum) und minimap.gadget (die Übersicht eines Texteditors), ReAction-Klassen für AmigaOS 3.2."))
+
+(set #parts
+    (askoptions
+        (prompt (select #l "Which parts do you want to install?" "Welche Teile sollen installiert werden?"))
+        (help @askoptions-help)
+        (choices
+            "dirtree.gadget"
+            "minimap.gadget"
+            (select #l "Developer files (includes, SFD, AmigaGuide)" "Entwickler-Dateien (Includes, SFD, AmigaGuide)"))
+        (default 3)))
+
+(if (IN #parts 0)
+    (copylib
+        (prompt (select #l "Installing dirtree.gadget" "dirtree.gadget wird installiert"))
+        (help @copylib-help)
+        (source "Classes/Gadgets/dirtree.gadget")
+        (dest "SYS:Classes/Gadgets")
+        (confirm)))
+
+(if (IN #parts 1)
+    (copylib
+        (prompt (select #l "Installing minimap.gadget" "minimap.gadget wird installiert"))
+        (help @copylib-help)
+        (source "Classes/Gadgets/minimap.gadget")
+        (dest "SYS:Classes/Gadgets")
+        (confirm)))
+
+(if (IN #parts 2)
+    (
+        (set #dev
+            (askdir
+                (prompt (select #l "Where should the developer files go? A drawer \"ReActionGadgets\" will be created there."
+                                   "Wohin sollen die Entwickler-Dateien? Dort wird eine Schublade \"ReActionGadgets\" angelegt."))
+                (help @askdir-help)
+                (default "Work:")))
+        ; for an update, the drawer itself may have been chosen
+        (if (<> (fileonly #dev) "ReActionGadgets")
+            (set #dev (tackon #dev "ReActionGadgets")))
+        (if (= (exists #dev) 0)
+            (makedir #dev (infos)))
+        (copyfiles
+            (prompt (select #l "Copying the developer files" "Die Entwickler-Dateien werden kopiert"))
+            (help @copyfiles-help)
+            (source "Developer")
+            (dest #dev)
+            (all))
+        (set @default-dest #dev)))
+
+(exit
+    (select #l
+        "The installation is complete. Programs that are running use the new classes after a restart of the Amiga."
+        "Die Installation ist abgeschlossen. Laufende Programme benutzen die neuen Klassen nach einem Neustart des Amigas."))
