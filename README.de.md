@@ -55,6 +55,12 @@ make guide-dirtree   # Referenz als AmigaGuide (benötigt Doxygen), ebenso guide
 make dist            # Aminet-Archiv dist/ReActionGadgets.lha (benötigt Doxygen)
 ```
 
+## Icons
+
+Die **Masonicons** im Archiv hat **Martin "Mason" Merz** gestaltet
+([masonicons.info](http://www.masonicons.info/)). Vielen Dank dafür! Sie werden mit seiner
+freundlichen Genehmigung benutzt und stehen nicht unter der MIT-Lizenz.
+
 ## Autor
 
 **André Gewert**  
@@ -70,6 +76,4 @@ geschrieben. Konzept, Entscheidungen und Tests auf dem Amiga: André Gewert.
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Die Masonicons stammen von Martin "Mason" Merz
-([masonicons.info](http://masonicons.info/)) und werden mit seiner freundlichen Genehmigung benutzt;
-sie stehen nicht unter der MIT-Lizenz.
+MIT, siehe [LICENSE](LICENSE).

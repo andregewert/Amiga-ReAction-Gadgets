@@ -52,11 +52,17 @@ Source code
 https://github.com/andregewert/Amiga-ReAction-Gadgets
 Please clone it with git clone --recursive, as it uses submodules.
 
+Icons
+-----
+The Masonicons, preset for all files of this package, were made by
+Martin "Mason" Merz: http://www.masonicons.info/
+Many thanks for them! They are used with his kind permission and are not
+covered by the MIT License, see Icons/Masonicons/AUTHOR. The drawer Icons
+also has the sets Classic, Modern Icons and NewIcons.
+
 Licence
 -------
 MIT License, see LICENSE.
-The Masonicons were made by Martin "Mason" Merz (http://masonicons.info/) and
-are used with his kind permission; they are not covered by the MIT License.
 
 History
 -------
@@ -110,12 +116,18 @@ Quellcode
 https://github.com/andregewert/Amiga-ReAction-Gadgets
 Bitte mit git clone --recursive klonen, da Submodule benutzt werden.
 
+Icons
+-----
+Die Masonicons, voreingestellt für alle Dateien dieses Pakets, hat
+Martin "Mason" Merz gestaltet: http://www.masonicons.info/
+Vielen Dank dafür! Sie werden mit seiner freundlichen Genehmigung benutzt
+und stehen nicht unter der MIT-Lizenz, siehe Icons/Masonicons/AUTHOR. In der
+Schublade Icons liegen außerdem die Sätze Classic, Modern Icons und
+NewIcons.
+
 Lizenz
 ------
 MIT-Lizenz, siehe LICENSE.
-Die Masonicons stammen von Martin "Mason" Merz (http://masonicons.info/) und
-werden mit seiner freundlichen Genehmigung benutzt; sie stehen nicht unter
-der MIT-Lizenz.
 
 Versionsgeschichte
 ------------------
