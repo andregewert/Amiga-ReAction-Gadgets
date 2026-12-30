@@ -31,6 +31,8 @@ Contents
 --------
  Install              Installer script (English/German)
  Classes/Gadgets/     dirtree.gadget, minimap.gadget
+ Demo/                GadgetDemo, a small file viewer with both classes,
+                      with its source in C
  Developer/Include/   includes (gadgets, proto, inline, clib)
  Developer/SFD/       SFD files
  Developer/           reference of both classes as AmigaGuide
@@ -39,6 +41,7 @@ Contents
 Installation
 ------------
 Double-click Install, or copy the classes to SYS:Classes/Gadgets/ yourself.
+Demo/GadgetDemo also runs from the archive, without an installation.
 
 You may deliver the classes with your own programs (MIT License): put them
 into the drawer Classes/Gadgets next to your program and open them from
@@ -86,6 +89,8 @@ Inhalt
 ------
  Install              Installer-Skript (englisch/deutsch)
  Classes/Gadgets/     dirtree.gadget, minimap.gadget
+ Demo/                GadgetDemo, ein kleiner Dateibetrachter mit beiden
+                      Klassen, mit Quelltext in C (englisch)
  Developer/Include/   Includes (gadgets, proto, inline, clib)
  Developer/SFD/       SFD-Dateien
  Developer/           Referenz beider Klassen als AmigaGuide (englisch)
@@ -94,7 +99,7 @@ Inhalt
 Installation
 ------------
 Install doppelklicken oder die Klassen selbst nach SYS:Classes/Gadgets/
-kopieren.
+kopieren. Demo/GadgetDemo läuft auch ohne Installation direkt aus dem Archiv.
 
 Die Klassen dürfen mit eigenen Programmen weitergegeben werden (MIT-Lizenz):
 in die Schublade Classes/Gadgets neben dem Programm legen und aus

@@ -18,6 +18,7 @@ Gemeinsame Regeln aller Amiga-Projekte (Submodule `amiga-devkit/`, gepinnt auf e
 | `src/minimap/` | `minimap_class.c`, Klasse mit eigenem Zeichenprozess |
 | `include/gadgets/` | öffentliche Header, zugleich die Referenz |
 | `sfd/` | Schnittstellen; `make headers` erzeugt daraus `include/proto`, `inline`, `clib` (eingecheckt, nicht von Hand ändern) |
+| `demo/` | `GadgetDemo.c`, Beispielprogramm mit beiden Klassen (nur englisch, ohne Katalog, bewusst kurz); zeigt die Aufrufe, die ein Header verlangt, und zieht bei Änderungen daran mit |
 | `tests/` | Host-Tests (`make check`) |
 | `package/`, `tools/mkdist.py` | Aminet-Paket `ReActionGadgets` (`make dist`): Installer, Readme, Klassen, Entwickler-Dateien |
 | `icons/Masonicons/` | fertige Icons von Martin "Mason" Merz, Bilder nicht ändern; die übrigen Sätze erzeugt `make icons` |

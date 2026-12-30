@@ -19,7 +19,7 @@
         (choices
             "dirtree.gadget"
             "minimap.gadget"
-            (select #l "Developer files (includes, SFD, AmigaGuide)" "Entwickler-Dateien (Includes, SFD, AmigaGuide)"))
+            (select #l "Developer files (includes, SFD, AmigaGuide, example)" "Entwickler-Dateien (Includes, SFD, AmigaGuide, Beispiel)"))
         (default 3)))
 
 (if (IN #parts 0)
@@ -57,9 +57,17 @@
             (source "Developer")
             (dest #dev)
             (all))
+        (if (= (exists (tackon #dev "Demo")) 0)
+            (makedir (tackon #dev "Demo") (infos)))
+        (copyfiles
+            (prompt (select #l "Copying the example" "Das Beispiel wird kopiert"))
+            (help @copyfiles-help)
+            (source "Demo")
+            (dest (tackon #dev "Demo"))
+            (all))
         (set @default-dest #dev)))
 
 (exit
     (select #l
-        "The installation is complete. Programs that are running use the new classes after a restart of the Amiga."
-        "Die Installation ist abgeschlossen. Laufende Programme benutzen die neuen Klassen nach einem Neustart des Amigas."))
+        "The installation is complete. Try Demo/GadgetDemo. Programs that are running use the new classes after a restart of the Amiga."
+        "Die Installation ist abgeschlossen. Zum Ausprobieren: Demo/GadgetDemo. Laufende Programme benutzen die neuen Klassen nach einem Neustart des Amigas."))

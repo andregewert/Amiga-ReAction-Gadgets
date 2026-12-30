@@ -27,11 +27,12 @@ LIBS    := -L$(PREFIX)/m68k-amigaos/libnix/lib -Wl,--start-group -lgcc -lnix -ln
 
 HOST_CFLAGS := -std=c99 -g -O1 -fsanitize=address,undefined -Wall -Wextra -Wshadow -Wconversion
 
-LATIN1  := $(wildcard src/*/*.c src/*/*.h include/*/*.h sfd/*.sfd tests/*.c package/*) LICENSE Makefile
+LATIN1  := $(wildcard src/*/*.c src/*/*.h include/*/*.h sfd/*.sfd tests/*.c demo/*.c package/*) LICENSE Makefile
 
-.PHONY: all classes check headers icons dist clean
-all: charcheck classes
+.PHONY: all classes demo check headers icons dist clean
+all: charcheck classes demo
 classes: $(GADGETS)
+demo: $(O)/GadgetDemo
 
 # Included after "all" so that charcheck does not become the default goal.
 include $(DEVKIT)/make/charcheck.mk
@@ -58,6 +59,17 @@ $$(O)/$(1).gadget: $$($(1)_OBJECTS)
 endef
 $(foreach c,$(CLASSES),$(eval $(call CLASS_RULES,$(c))))
 
+# The example program, an ordinary program with libnix
+DEPS += $(B)/GadgetDemo.d
+$(B)/GadgetDemo.o: demo/GadgetDemo.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -noixemul -c -o $@ $<
+
+$(O)/GadgetDemo: $(B)/GadgetDemo.o
+	@mkdir -p $(dir $@)
+	$(CC) -m68000 -msoft-float -noixemul -Wl,-u,___stkinit -o $(B)/GadgetDemo.debug $<
+	$(STRIP) -o $@ $(B)/GadgetDemo.debug
+
 # Host tests of the portable code
 check: $(B)/test_dirtree_sort
 	$(B)/test_dirtree_sort
@@ -79,7 +91,7 @@ headers:
 include $(DEVKIT)/make/docs.mk
 VERSION_OF = $(shell sed -n 's/^\*\*  $$VER: $(1)\.h \([0-9.]*\) .*/\1/p' include/gadgets/$(1).h)
 DATE_OF = $(shell sed -n 's/^\*\*  $$VER: $(1)\.h [0-9.]* \((.*)\).*/\1/p' include/gadgets/$(1).h)
-$(eval $(call DOXYGEN_DOCS,docs,ReAction Gadgets,,$(wildcard src/*/*.c src/*/*.h include/gadgets/*.h tests/*.c),$(B)/docs/all))
+$(eval $(call DOXYGEN_DOCS,docs,ReAction Gadgets,,$(wildcard src/*/*.c src/*/*.h include/gadgets/*.h tests/*.c demo/*.c),$(B)/docs/all))
 $(foreach c,$(CLASSES),$(eval $(call DOXYGEN_DOCS,docs-$(c),$(c).gadget,$(call VERSION_OF,$(c)),include/gadgets/$(c).h,$(B)/docs/$(c))))
 $(foreach c,$(CLASSES),$(eval $(call DOXYGEN_GUIDE,guide-$(c),$(c).gadget,$(call VERSION_OF,$(c)) $(call DATE_OF,$(c)),include/gadgets/$(c).h,$(B)/$(c).guide)))
 

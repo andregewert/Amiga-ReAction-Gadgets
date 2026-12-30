@@ -37,7 +37,8 @@ Object *tree = NewObject(DIRTREE_GetClass(), NULL,
 
 The public headers [dirtree.h](include/gadgets/dirtree.h) and
 [minimap.h](include/gadgets/minimap.h) are the complete reference, with all attributes and the
-calls the application's event loop has to make.
+calls the application's event loop has to make. [GadgetDemo.c](demo/GadgetDemo.c) is a complete
+example, a small file viewer with both classes; the archive contains it ready to run.
 
 ## Building
 
@@ -46,7 +47,7 @@ Needs [bebbo's amiga-gcc](https://github.com/bebbo/amiga-gcc) with NDK 3.2 in `/
 
 ```
 git clone --recursive https://github.com/andregewert/Amiga-ReAction-Gadgets.git
-make                 # bin/dirtree.gadget, bin/minimap.gadget
+make                 # bin/dirtree.gadget, bin/minimap.gadget, bin/GadgetDemo
 make check           # host tests
 make guide-dirtree   # reference as AmigaGuide (needs Doxygen), also guide-minimap
 make dist            # Aminet archive dist/ReActionGadgets.lha (needs Doxygen)

@@ -4,7 +4,7 @@
 # Copyright (c) 2026 André Gewert <agewert@ubergeek.de>, MIT License
 #
 # Creates dist/ReActionGadgets/ with the installer script, the classes, the
-# developer files (includes, SFD, references as AmigaGuide) and the icons (the
+# example program with its source, the developer files (includes, SFD, references as AmigaGuide) and the icons (the
 # Masonicons of icons/Masonicons/ next to the files, every style in Icons/),
 # then packs it. The sources are not in the archive, the readme names the
 # repository. Run "make dist".
@@ -12,7 +12,7 @@
 import os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mkicons import ROOT, MULTIVIEW, WBDRAWER, WBPROJECT  # noqa: E402
+from mkicons import ROOT, MULTIVIEW, WBDRAWER, WBTOOL, WBPROJECT  # noqa: E402  (registers the motif)
 from distlib import copy, copytree, package_icons, pack  # noqa: E402
 
 NAME = 'ReActionGadgets'
@@ -35,9 +35,14 @@ def main():
         copytree(b('include', sub), os.path.join(dev, 'Include', sub))
     copytree(b('sfd'), os.path.join(dev, 'SFD'))
 
+    copy(b('bin', 'GadgetDemo'), os.path.join(PKG, 'Demo', 'GadgetDemo'))
+    copy(b('demo', 'GadgetDemo.c'), os.path.join(PKG, 'Demo', 'GadgetDemo.c'))
+
     icons = [('Install', 'install', WBPROJECT,
               dict(default_tool='Installer', tooltypes=('APPNAME=' + NAME, 'MINUSER=AVERAGE'))),
              (NAME + '.readme', 'readme', WBPROJECT, dict(default_tool=MULTIVIEW)),
+             ('Demo/GadgetDemo', 'gadgetdemo', WBTOOL, dict(stack=32768)),
+             ('Demo/GadgetDemo.c', 'readme', WBPROJECT, dict(default_tool=MULTIVIEW)),
              ('LICENSE', 'license', WBPROJECT, dict(default_tool=MULTIVIEW))]
     for c in CLASSES:
         copy(b('bin', c + '.gadget'), os.path.join(PKG, 'Classes', 'Gadgets', c + '.gadget'))
@@ -45,7 +50,7 @@ def main():
         copy(b('build', c + '.guide'), os.path.join(dev, guide))
         icons.append(('Developer/' + guide, 'readme', WBPROJECT, dict(default_tool=MULTIVIEW)))
     icons += [(d, 'drawer', WBDRAWER, {})
-              for d in ('Classes', 'Classes/Gadgets', 'Developer', 'Developer/Include', 'Developer/SFD', 'Icons')]
+              for d in ('Classes', 'Classes/Gadgets', 'Demo', 'Developer', 'Developer/Include', 'Developer/SFD', 'Icons')]
 
     top = b('icons', 'Masonicons')
     have = {os.path.relpath(os.path.join(d, f), top)[:-5]
