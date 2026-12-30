@@ -20,6 +20,7 @@
  *   DIRTREE_HandleEvent after a GADGETUP, DIRTREE_Refresh when a shown
  *   drawer changed, MINIMAP_Update after every batch of events,
  * - scrolling the editor from the minimap (idcmp_entry(), scroll_editor()),
+ *   beside the usual scrollers (struct Bar),
  * - hooks for the colours of the tree's entries (tree_pen()) and of the
  *   minimap's lines (minimap_line()),
  * - the order in which to clean up (close_window()).
@@ -46,6 +47,7 @@
 #include <gadgets/button.h>
 #include <gadgets/layout.h>
 #include <gadgets/listbrowser.h>
+#include <gadgets/scroller.h>
 #include <gadgets/texteditor.h>
 #include <gadgets/dirtree.h>
 #include <gadgets/minimap.h>
@@ -60,6 +62,7 @@
 #include <proto/button.h>
 #include <proto/layout.h>
 #include <proto/listbrowser.h>
+#include <proto/scroller.h>
 #include <proto/texteditor.h>
 #include <proto/dirtree.h>
 #include <proto/minimap.h>
@@ -85,6 +88,7 @@ struct Library *WindowBase = NULL;      /**< window.class */
 struct Library *ButtonBase = NULL;      /**< button.gadget */
 struct Library *LayoutBase = NULL;      /**< layout.gadget */
 struct Library *ListBrowserBase = NULL; /**< listbrowser.gadget, the superclass of dirtree.gadget */
+struct Library *ScrollerBase = NULL;    /**< scroller.gadget */
 struct Library *TextFieldBase = NULL;   /**< texteditor.gadget */
 struct Library *DirTreeBase = NULL;     /**< dirtree.gadget */
 struct Library *MinimapBase = NULL;     /**< minimap.gadget */
@@ -96,7 +100,9 @@ struct Library *MinimapBase = NULL;     /**< minimap.gadget */
 enum {
     GID_TREE = 1,                       /**< the directory tree */
     GID_EDITOR,                         /**< the text */
-    GID_MINIMAP                         /**< its overview */
+    GID_MINIMAP,                        /**< its overview */
+    GID_VSCROLL,                        /**< its vertical scroller */
+    GID_HSCROLL                         /**< its horizontal scroller */
 };
 
 /** Menu commands. */
@@ -126,6 +132,24 @@ static Object *editor;                  /**< the texteditor.gadget */
 static Object *minimap;                 /**< the minimap.gadget */
 static Object *status;                  /**< the status line */
 
+/** A scroller of the editor, with the state both showed last. */
+struct Bar {
+    Object *scroller;                   /**< the scroller.gadget */
+    ULONG entries_tag;                  /**< the editor's attribute for the total */
+    ULONG visible_tag;                  /**< that for the visible part */
+    ULONG first_tag;                    /**< that for the position */
+    ULONG entries;                      /**< the total shown last */
+    ULONG visible;                      /**< the visible part shown last */
+    ULONG first;                        /**< the editor's position then */
+    ULONG top;                          /**< the scroller's, which may be limited */
+};
+/** The vertical scroller. */
+static struct Bar vbar = { NULL, GA_TEXTEDITOR_Prop_Entries, GA_TEXTEDITOR_Prop_Visible, GA_TEXTEDITOR_Prop_First, 1, 1, 0, 0 };
+/** The horizontal scroller. */
+static struct Bar hbar = { NULL, GA_TEXTEDITOR_HProp_Entries, GA_TEXTEDITOR_HProp_Visible, GA_TEXTEDITOR_HProp_First, 1, 1, 0, 0 };
+static BYTE scroll_signal = -1;         /**< signal of the scrollers while they are dragged */
+
+static LONG view_pen = -1;              /**< the visible part in the minimap, -1 = none */
 static LONG source_pen = -1;            /**< C sources in the tree, -1 = none */
 static LONG comment_pen = -1;           /**< comments in the minimap, -1 = none */
 
@@ -311,6 +335,7 @@ static void close_libraries(void)
     if (MinimapBase != NULL) CloseLibrary(MinimapBase);
     if (DirTreeBase != NULL) CloseLibrary(DirTreeBase);
     if (TextFieldBase != NULL) CloseLibrary(TextFieldBase);
+    if (ScrollerBase != NULL) CloseLibrary(ScrollerBase);
     if (ListBrowserBase != NULL) CloseLibrary(ListBrowserBase);
     if (LayoutBase != NULL) CloseLibrary(LayoutBase);
     if (ButtonBase != NULL) CloseLibrary(ButtonBase);
@@ -330,6 +355,7 @@ static BOOL open_libraries(void)
     else if ((ButtonBase = OpenLibrary((STRPTR)"gadgets/button.gadget", 47)) == NULL) missing = "button.gadget";
     else if ((LayoutBase = OpenLibrary((STRPTR)"gadgets/layout.gadget", 47)) == NULL) missing = "layout.gadget";
     else if ((ListBrowserBase = OpenLibrary((STRPTR)"gadgets/listbrowser.gadget", 47)) == NULL) missing = "listbrowser.gadget";
+    else if ((ScrollerBase = OpenLibrary((STRPTR)"gadgets/scroller.gadget", 47)) == NULL) missing = "scroller.gadget";
     else if ((TextFieldBase = OpenLibrary((STRPTR)"gadgets/texteditor.gadget", 47)) == NULL) missing = "texteditor.gadget";
     else if ((DirTreeBase = open_class(DIRTREE_CLASSNAME, DIRTREE_VERSION)) == NULL) missing = DIRTREE_CLASSNAME;
     else if ((MinimapBase = open_class(MINIMAP_CLASSNAME, MINIMAP_VERSION)) == NULL) missing = MINIMAP_CLASSNAME;
@@ -370,12 +396,47 @@ static void close_window(void)
         win = NULL;
     }
     if (screen != NULL) {
+        if (view_pen >= 0) ReleasePen(screen->ViewPort.ColorMap, (ULONG)view_pen);
         if (source_pen >= 0) ReleasePen(screen->ViewPort.ColorMap, (ULONG)source_pen);
         if (comment_pen >= 0) ReleasePen(screen->ViewPort.ColorMap, (ULONG)comment_pen);
-        source_pen = comment_pen = -1;
+        view_pen = source_pen = comment_pen = -1;
         UnlockPubScreen(NULL, screen);
         screen = NULL;
     }
+    if (scroll_signal >= 0) FreeSignal(scroll_signal);
+    scroll_signal = -1;
+}
+
+/**
+ * @brief Create a scroller.
+ *
+ * While the user drags it, it signals this task, which then reads its
+ * position (follow_scroller()).
+ *
+ * @param id The gadget ID.
+ * @param orientation SCROLLER_VERTICAL or SCROLLER_HORIZONTAL.
+ * @return The scroller, or NULL.
+ */
+static Object *new_scroller(ULONG id, ULONG orientation)
+{
+    return NewObject(SCROLLER_GetClass(), NULL,
+        GA_ID, id,
+        GA_RelVerify, TRUE,
+        GA_Immediate, TRUE,
+        GA_FollowMouse, TRUE,
+        SCROLLER_Orientation, orientation,
+        SCROLLER_Arrows, TRUE,
+        SCROLLER_SignalTask, (ULONG)FindTask(NULL),
+        SCROLLER_SignalTaskBit, 1UL << scroll_signal,
+        SCROLLER_Total, 1,
+        SCROLLER_Visible, 1,
+        TAG_END);
+}
+
+/** @brief Dispose of an object without a parent. @param obj The object or NULL. */
+static void dispose(Object *obj)
+{
+    if (obj != NULL) DisposeObject(obj);
 }
 
 /**
@@ -384,9 +445,11 @@ static void close_window(void)
  */
 static BOOL open_window(void)
 {
-    Object *columns = NULL, *root = NULL;
+    Object *row = NULL, *text = NULL, *columns = NULL, *root = NULL;
 
+    if ((scroll_signal = AllocSignal(-1)) < 0) return FALSE;
     if ((screen = LockPubScreen(NULL)) == NULL) return FALSE;
+    view_pen = obtain_pen(0x888888);        /* a little darker than the background */
     source_pen = obtain_pen(0x0038c0);
     comment_pen = obtain_pen(0x208030);
     init_hook(&tree_hook, (ULONG (*)())tree_pen);
@@ -414,21 +477,40 @@ static BOOL open_window(void)
         GA_RelVerify, TRUE,
         ICA_TARGET, (ULONG)ICTARGET_IDCMP,         /* clicks and drags: idcmp_entry() */
         MINIMAP_ColorHook, (ULONG)&minimap_hook,
+        MINIMAP_ViewFillPen, (ULONG)view_pen,   /* else only a frame shows the visible part */
         TAG_END);
+    vbar.scroller = new_scroller(GID_VSCROLL, SCROLLER_VERTICAL);
+    hbar.scroller = new_scroller(GID_HSCROLL, SCROLLER_HORIZONTAL);
     status = NewObject(BUTTON_GetClass(), NULL,
         GA_ReadOnly, TRUE,
         GA_Underscore, 0,                   /* names may hold a '_'; before GA_Text */
         GA_Text, (ULONG)"Double-click a file to show it.",
         BUTTON_Justification, BCJ_LEFT,
         TAG_END);
-    if (tree != NULL && editor != NULL && minimap != NULL && status != NULL)
+    if (editor != NULL && vbar.scroller != NULL)
+        row = NewObject(LAYOUT_GetClass(), NULL,
+            LAYOUT_Orientation, LAYOUT_ORIENT_HORIZ,
+            LAYOUT_SpaceInner, FALSE,
+            LAYOUT_AddChild, (ULONG)editor,
+            LAYOUT_AddChild, (ULONG)vbar.scroller,
+            CHILD_WeightedWidth, 0,
+            TAG_END);
+    if (row != NULL && hbar.scroller != NULL)
+        text = NewObject(LAYOUT_GetClass(), NULL,
+            LAYOUT_Orientation, LAYOUT_ORIENT_VERT,
+            LAYOUT_SpaceInner, FALSE,
+            LAYOUT_AddChild, (ULONG)row,
+            LAYOUT_AddChild, (ULONG)hbar.scroller,
+            CHILD_WeightedHeight, 0,
+            TAG_END);
+    if (text != NULL && tree != NULL && minimap != NULL && status != NULL)
         columns = NewObject(LAYOUT_GetClass(), NULL,
             LAYOUT_Orientation, LAYOUT_ORIENT_HORIZ,
             LAYOUT_AddChild, (ULONG)tree,
             CHILD_MinWidth, 80,
             CHILD_WeightedWidth, 25,
             CHILD_WeightBar, TRUE,
-            LAYOUT_AddChild, (ULONG)editor,
+            LAYOUT_AddChild, (ULONG)text,
             CHILD_WeightedWidth, 60,
             CHILD_WeightBar, TRUE,
             LAYOUT_AddChild, (ULONG)minimap,
@@ -444,13 +526,21 @@ static BOOL open_window(void)
             CHILD_WeightedHeight, 0,
             TAG_END);
     if (root == NULL) {
-        /* a parent disposes of its children, here there is none for them */
-        if (status != NULL) DisposeObject(status);
-        if (columns != NULL) DisposeObject(columns);
+        /* a parent disposes of its children: only what has none is left */
+        dispose(status);
+        if (columns != NULL) dispose(columns);
         else {
-            if (minimap != NULL) DisposeObject(minimap);
-            if (editor != NULL) DisposeObject(editor);
-            if (tree != NULL) DisposeObject(tree);
+            dispose(minimap);
+            dispose(tree);
+            if (text != NULL) dispose(text);
+            else {
+                dispose(hbar.scroller);
+                if (row != NULL) dispose(row);
+                else {
+                    dispose(vbar.scroller);
+                    dispose(editor);
+                }
+            }
         }
         return FALSE;
     }
@@ -593,13 +683,66 @@ static void handle_tree(void)
     if (path != NULL) show_file((const char *)path);
 }
 
+/**
+ * @brief Scroll the editor.
+ * @param tag GA_TEXTEDITOR_Prop_First or GA_TEXTEDITOR_HProp_First.
+ * @param first The new position.
+ */
+static void scroll_to(ULONG tag, ULONG first)
+{
+    SetGadgetAttrs((struct Gadget *)editor, win, NULL, tag, first, TAG_END);
+    RefreshGList((struct Gadget *)editor, win, NULL, 1);
+}
+
 /** @brief Scroll the editor to the line chosen in the minimap. */
 static void scroll_editor(void)
 {
     if (!scroll_wanted) return;
     scroll_wanted = FALSE;
-    SetGadgetAttrs((struct Gadget *)editor, win, NULL, GA_TEXTEDITOR_Prop_First, scroll_top, TAG_END);
-    RefreshGList((struct Gadget *)editor, win, NULL, 1);
+    scroll_to(GA_TEXTEDITOR_Prop_First, scroll_top);
+}
+
+/**
+ * @brief Scroll the editor if the user moved a scroller.
+ *
+ * The position is compared with the one shown last, not with the editor's:
+ * the editor may have been scrolled with the keyboard or the mouse wheel.
+ *
+ * @param bar The scroller.
+ */
+static void follow_scroller(struct Bar *bar)
+{
+    ULONG top = bar->top;
+    GetAttr(SCROLLER_Top, bar->scroller, &top);
+    if (top == bar->top) return;
+    bar->top = top;
+    scroll_to(bar->first_tag, top);
+    GetAttr(bar->first_tag, editor, &bar->first);
+}
+
+/**
+ * @brief Bring a scroller up to date if the editor's state changed.
+ *
+ * After follow_scroller() there is nothing to do, so a scroller is not
+ * written to while the user drags it: its knob would jump.
+ *
+ * @param bar The scroller.
+ */
+static void update_scroller(struct Bar *bar)
+{
+    ULONG entries = 1, visible = 1, first = 0;
+    GetAttr(bar->entries_tag, editor, &entries);
+    GetAttr(bar->visible_tag, editor, &visible);
+    GetAttr(bar->first_tag, editor, &first);
+    if (entries == 0) entries = 1;
+    if (visible == 0) visible = 1;
+    if (entries == bar->entries && visible == bar->visible && first == bar->first) return;
+    bar->entries = entries;
+    bar->visible = visible;
+    bar->first = first;
+    SetGadgetAttrs((struct Gadget *)bar->scroller, win, NULL,
+                   SCROLLER_Total, entries, SCROLLER_Visible, visible, SCROLLER_Top, first, TAG_END);
+    GetAttr(SCROLLER_Top, bar->scroller, &bar->top);
 }
 
 /**
@@ -640,7 +783,7 @@ static void event_loop(void)
     GetAttr(MINIMAP_SignalMask, minimap, &minimap_mask);
 
     while (running) {
-        signals = Wait(window_mask | tree_mask | minimap_mask | SIGBREAKF_CTRL_C);
+        signals = Wait(window_mask | tree_mask | minimap_mask | (1UL << scroll_signal) | SIGBREAKF_CTRL_C);
         if (signals & SIGBREAKF_CTRL_C) break;
 
         /* a drawer that is shown changed on disk */
@@ -670,8 +813,13 @@ static void event_loop(void)
 
         /* After every batch of events: the minimap does not see by itself
          * that the text changed or was scrolled. MINIMAP_Update starts a
-         * render job only if something did, and shows a finished picture. */
+         * render job only if something did, and shows a finished picture.
+         * The editor does not report its scrolling either. */
+        follow_scroller(&vbar);
+        follow_scroller(&hbar);
         scroll_editor();
+        update_scroller(&vbar);
+        update_scroller(&hbar);
         changed = FALSE;
         GetAttr(GA_TEXTEDITOR_HasChanged, editor, &changed);
         if (changed) {
@@ -733,6 +881,8 @@ int main(void)
                 UnLock(source);
                 show_file("PROGDIR:GadgetDemo.c");
             }
+            update_scroller(&vbar);
+            update_scroller(&hbar);
             SetGadgetAttrs((struct Gadget *)minimap, win, NULL, MINIMAP_Update, TRUE, TAG_END);
             event_loop();
             rc = RETURN_OK;
