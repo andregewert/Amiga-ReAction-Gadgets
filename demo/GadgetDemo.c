@@ -71,7 +71,7 @@
 #include <string.h>
 
 /** The version string. */
-static const char version[] __attribute__((used)) = "$VER: GadgetDemo 1.0 (15.11.2026)";
+static const char version[] __attribute__((used)) = "$VER: GadgetDemo 1.0 (31.12.2026)";
 
 /** libnix swaps to a stack of this size (linked with -Wl,-u,___stkinit):
  *  the 4 KB of many icons are too little for ReAction. */
